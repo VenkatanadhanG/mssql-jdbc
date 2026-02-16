@@ -1118,7 +1118,15 @@ public final class SQLServerDriver implements java.sql.Driver {
     // Register with the DriverManager
     static {
         try {
-            register();
+            // Check system property to control auto-registration behavior
+            String autoRegister = System.getProperty("mssql.driver.autoregister", "true");
+            if ("false".equalsIgnoreCase(autoRegister) || "no".equalsIgnoreCase(autoRegister)) {
+                if (drLogger.isLoggable(Level.FINER) && Util.isActivityTraceOn()) {
+                    drLogger.finer("Auto-registration disabled via system property mssql.driver.autoregister=false");
+                }
+            } else {
+                register();
+            }
         } catch (SQLException e) {
             if (drLogger.isLoggable(Level.FINER) && Util.isActivityTraceOn()) {
                 drLogger.finer("Error registering driver: " + e);
